@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>25 Días Contigo ❤️ | Calendario de Adviento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a060b;
+            --bg-red: #4a0e1c;
+            --bg-green: #0f291e;
+            --gold: #f5d076;
+            --gold-dark: #c59b38;
+            --cream: #fff8f0;
+            --card-locked: rgba(255, 255, 255, 0.07);
+            --card-unlocked: linear-gradient(145deg, #8b1e34, #591120);
+            --card-opened: linear-gradient(145deg, #1b4332, #0f291e);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at top, var(--bg-red), var(--bg-dark) 70%);
+            color: var(--cream);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Nieve animada */
+        .snow-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.75);
+            user-select: none;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh) rotate(360deg);
+            }
+        }
+
+        /* Luces navideñas superiores */
+        .lights {
+            display: flex;
+            justify-content: space-around;
+            padding: 0 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .bulb {
+            width: 12px;
+            height: 18px;
+            border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+            margin-top: -4px;
+            animation: glow 1.8s infinite alternate;
+        }
+
+        .bulb:nth-child(4n+1) { background: #ff4d6d; box-shadow: 0 4px 15px #ff4d6d; animation-delay: 0s; }
+        .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 4px 15px #ffd166; animation-delay: 0.4s; }
+        .bulb:nth-child(4n+3) { background: #06d6a0; box-shadow: 0 4px 15px #06d6a0; animation-delay: 0.8s; }
+        .bulb:nth-child(4n+4) { background: #fff8f0; box-shadow: 0 4px 15px #fff8f0; animation-delay: 1.2s; }
+
+        @keyframes glow {
+            from { opacity: 0.4; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Encabezado */
+        header {
+            text-align: center;
+            padding: 2.5rem 1.2rem 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .subtitle-script {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.4rem;
+            color: var(--gold);
+            text-shadow: 0 2px 10px rgba(245, 208, 118, 0.3);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.3rem);
+            letter-spacing: 1px;
+            margin: 0.2rem 0 0.8rem;
+            background: linear-gradient(to right, #fff8f0, var(--gold), #fff8f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-text {
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+            color: rgba(255, 248, 240, 0.85);
+            line-height: 1.6;
+        }
+
+        /* Cuadrícula del calendario */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.1rem;
+            max-width: 1000px;
+            margin: 1.5rem auto 4rem;
+            padding: 0 1.5rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        @media (max-width: 768px) {
+            .calendar-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.8rem;
+                padding: 0 1rem;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .calendar-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .day-card {
+            aspect-ratio: 1 / 1;
+            border-radius: 18px;
+            border: 1px solid rgba(245, 208, 118, 0.25);
+            background: var(--card-locked);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            padding: 0.8rem;
+            text-align: center;
+        }
+
+        .day-card.unlocked {
+            background: var(--card-unlocked);
+            border: 1.5px solid var(--gold);
+            box-shadow: 0 10px 25px rgba(139, 30, 52, 0.5);
+        }
+
+        .day-card.opened {
+            background: var(--card-opened);
+            border: 1.5px solid #52b788;
+        }
+
+        .day-card.day-25 {
+            border: 2px solid var(--gold);
+            box-shadow: 0 0 25px rgba(245, 208, 118, 0.35);
+        }
+
+        .day-card:hover {
+            transform: translateY(-6px) scale(1.03);
+        }
+
+        .day-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .day-card.locked .day-number {
+            color: rgba(255, 248, 240, 0.45);
+        }
+
+        .day-status {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: rgba(255, 248, 240, 0.8);
+        }
+
+        .day-icon {
+            font-size: 1.3rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .shake {
+            animation: shake 0.45s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        /* Notificación flotante (Toast) */
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #2b0912;
+            border: 1px solid var(--gold);
+            color: var(--cream);
+            padding: 0.85rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            transition: transform 0.35s ease;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Ventana Modal de Sorpresa */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 3, 5, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-card {
+            background: linear-gradient(165deg, #2d0b14, #18060b);
+            border: 2px solid var(--gold);
+            border-radius: 24px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem 1.6rem;
+            position: relative;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--cream);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 77, 109, 0.4);
+        }
+
+        .modal-day-badge {
+            display: inline-block;
+            background: rgba(245, 208, 118, 0.15);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 0.25rem 0.9rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .modal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.7rem;
+            color: var(--gold);
+            margin-bottom: 0.8rem;
+        }
+
+        .modal-message {
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: var(--cream);
+            margin-bottom: 1.2rem;
+            white-space: pre-line;
+        }
+
+        .modal-media img,
+        .modal-media video {
+            width: 100%;
+            max-height: 340px;
+            object-fit: cover;
+            border-radius: 14px;
+            border: 1px solid rgba(245, 208, 118, 0.4);
+            margin-bottom: 1.2rem;
+        }
+
+        .modal-media iframe {
+            width: 100%;
+            height: 250px;
+            border-radius: 14px;
+            border: none;
+            margin-bottom: 1.2rem;
+        }
+
+        /* Estilo de Vale / Cupón */
+        .voucher-box {
+            background: linear-gradient(135deg, #f5d076, #d4a338);
+            color: #2b0912;
+            border-radius: 16px;
+            padding: 1.2rem;
+            margin-top: 0.8rem;
+            position: relative;
+            border: 2px dashed #591120;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .voucher-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .voucher-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0.3rem 0;
+        }
+
+        .voucher-detail {
+            font-size: 0.85rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .voucher-code {
+            display: inline-block;
+            background: #2b0912;
+            color: var(--gold);
+            padding: 0.25rem 0.8rem;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            color: rgba(255, 248, 240, 0.6);
+            position: relative;
+            z-index: 2;
+        }
+	.music-btn {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8b1e34, #4a0e1c);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 90;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .music-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .music-btn.playing {
+            animation: pulseMusic 2s infinite;
+        }
+
+        @keyframes pulseMusic {
+            0% { box-shadow: 0 0 0 0 rgba(245, 208, 118, 0.55); }
+            70% { box-shadow: 0 0 0 14px rgba(245, 208, 118, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(245, 208, 118, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="snow-container" id="snow"></div>
+
+    <div class="lights" id="lights"></div>
+
+    <header>
+        <div class="subtitle-script">Para la persona favorita de mi vida</div>
+        <h1 id="main-title">Nuestro Calendario de Adviento</h1>
+        <p class="intro-text" id="main-subtitle">
+            Cada día de diciembre guarda un pedacito de nosotros: un recuerdo, una sorpresa o un vale especial. Abre una casilla cada día hasta Navidad ❤️
+        </p>
+    </header>
+
+    <main class="calendar-grid" id="calendar-grid"></main>
+
+    <footer>
+        Atte. Tu novio que te ama ✨
+    </footer>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Modal de contenido del día -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-card">
+            <button class="close-btn" id="close-modal" aria-label="Cerrar">✕</button>
+            <span class="modal-day-badge" id="modal-day">Día 1 de Diciembre</span>
+            <h2 class="modal-title" id="modal-title">Título</h2>
+            <div class="modal-media" id="modal-media"></div>
+            <p class="modal-message" id="modal-message"></p>
+            <div id="modal-voucher"></div>
+        </div>
+    </div>
+<!-- Reproductor de música de fondo -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="media/cancion.m4a" type="audio/mpeg">
+    </audio>
+    <button class="music-btn" id="music-toggle" aria-label="Activar o pausar música" title="Música de fondo">🔇</button>
+    <script>
+        // =========================================================================
+        // 1. CONFIGURACIÓN GENERAL (EDITA ESTO A TU GUSTO)
+        // =========================================================================
+        const CONFIG = {
+            titulo: "Nuestro Calendario de Adviento",
+            subtitulo: "Cada día de diciembre guarda un recuerdo, un detalle o un vale especial para ti. ¡No hagas trampa abriendo antes de tiempo! ❤️",
+            anio: 2026,
+            // Cambia a 'true' mientras lo pruebas para poder abrir TODOS los días.
+            // ¡RECUERDA regresarlo a 'false' antes de subirlo a GitHub!
+            modoPrueba: false
+        };
+
+        // =========================================================================
+        // 2. SORPRESAS DE CADA DÍA (1 AL 25 DE DICIEMBRE)
+        // Campos opcionales por día:
+        // - titulo: Título bonito de la sorpresa
+        // - mensaje: Carta, frase o explicación
+        // - imagen: Ruta de tu foto (ej. "media/dia1.jpg")
+        // - video: Ruta de video local (ej. "media/dia5.mp4") o link de YouTube
+        // - vale: { titulo: "...", detalle: "...", codigo: "..." }
+        // =========================================================================
+        const SORPRESAS = {
+            1: {
+                titulo: "¡Empieza la cuenta regresiva! 🎄. Nuestra primera foto.",
+                mensaje: "Hoy inicia diciembre y quería darte una razón para sonreír cada mañana hasta Navidad. Gracias por hacer mis días tan bonitos. Por ende, en el primer día de este gran mes, quiero que recordemos nuestra primera foto en la vida, la primera foto de muchas innumerables en las cuales guardamos y atesoramos como nuestros recuedos más valiosos.",
+                    imagen: "media/foto1.jpg"
+            },
+            2: {
+                titulo: "Noche de cita romantica 💐",
+                mensaje: "Tú eliges el lugar y el día, y yo me encargo de todo.",
+                vale: {
+                    titulo: "Vale por Noche de cita",
+                    detalle: "Incluye todo mi amor.",
+                    codigo: "CITA-ROMANTICA-30"
+                }
+            },
+            3: {
+                titulo: "Una canción que me recuerda a ti 🎶",
+                mensaje: "Esta fue la primera canción que de dedique, cada que la escucho recuerdo lo mucho que me haces feliz.",
+                video: "https://music.youtube.com/watch?v=_U1AVkxPKdY&si=xh3Uq2s6F7wS4mkl&drli=1"
+            },
+            4: {
+                titulo: "El video que grabe cuando cumplimos 2 meses 🎥",
+                mensaje: "Quería dejarte este mensaje grabado el cual me haz pedido el video completo, pero quiero que primero tengas este.",
+                video: "media/M2U00015.mp4"
+            },
+            5: {
+                titulo: "Un pequeño video para ti 🎥",
+                mensaje: "Quería dejarte este mensaje grabado para recordarte cuánto te amo.",
+                video: "media/dia5.mp4"
+            },
+            6: {
+                titulo: "3 razones por las que me encantas ✨",
+                mensaje: "1. Tu forma de reírte cuando algo te da mucha risa.\n2. Lo inteligente y dedicada que eres en todo lo que haces.\n3. Cómo haces que cualquier día normal se sienta especial."
+            },
+            7: {
+                titulo: "Antojo nocturno resuelto 🍔",
+                mensaje: "Para ese día en el que tengas hambre y cero ganas de cocinar.",
+                vale: {
+                    titulo: "Vale por Cena a Domicilio",
+                    detalle: "Pide lo que se te antoje (hamburguesas, sushi, tacos o nieve). Va por mi cuenta.",
+                    codigo: "ANTOJO-07"
+                }
+            },
+            8: {
+                titulo: "Momento guardado en el corazón ❤️",
+                mensaje: "De todos los lugares en los que he estado, mi favorito siempre es a tu lado.",
+                imagen: "media/dia8.jpg"
+            },
+            9: {
+                titulo: "Sesión de relajación total 💆‍♀️",
+                mensaje: "Hoy te toca descansar y dejar que yo te consienta.",
+                vale: {
+                    titulo: "Vale por Masaje de 20 Minutos",
+                    detalle: "En espalda, hombros o pies, con música tranquila incluida.",
+                    codigo: "RELAX-09"
+                }
+            },
+            10: {
+                titulo: "Mitad de camino hacia Navidad ⭐",
+                mensaje: "Solo pasaba a recordarte que estoy muy orgulloso de ti y de todo lo que logras cada día. ¡Te amo muchísimo!"
+            },
+            11: {
+                titulo: "Cita sorpresa 🚗",
+                mensaje: "Ponte algo con lo que te sientas increíble porque este fin de semana salimos.",
+                vale: {
+                    titulo: "Vale por Cita Sorpresa",
+                    detalle: "Tú solo dime qué día tienes libre y yo me encargo de todo el plan.",
+                    codigo: "CITA-11"
+                }
+            },
+            12: {
+                titulo: "Nuestra foto del recuerdo 📷",
+                mensaje: "Por muchos más diciembre juntos coleccionando momentos así.",
+                imagen: "media/dia12.jpg"
+            },
+            13: {
+                titulo: "Comodín de 'Hoy mando yo' 👑",
+                mensaje: "Úsalo sabiamente cuando quieras ganar una decisión rápida.",
+                vale: {
+                    titulo: "Vale Comodín: Tú Decides",
+                    detalle: "Válido para elegir restaurante, ruta, música en el carro o plan del día.",
+                    codigo: "REINA-13"
+                }
+            },
+            14: {
+                titulo: "Nota de amor express 💌",
+                mensaje: "Si alguna vez tienes un día pesado, vuelve a abrir esta casilla y recuerda que siempre tienes a alguien que te admira y te apoya incondicionalmente."
+            },
+            15: {
+                titulo: "Tarde de nieve o crepas 🍨",
+                mensaje: "Porque nunca hace demasiado frío para un buen postre juntos.",
+                vale: {
+                    titulo: "Vale por Helado o Crepa",
+                    detalle: "Con todos los toppings extra que quieras.",
+                    codigo: "POSTRE-15"
+                }
+            },
+            16: {
+                titulo: "Un video especial 🎬",
+                mensaje: "Mira esto y dime si no somos el mejor equipo.",
+                video: "media/dia16.mp4"
+            },
+            17: {
+                titulo: "Promesa para el próximo año 🌟",
+                mensaje: "Quiero que sigamos cumpliendo metas juntos, viajando, riendo y construyendo nuestro futuro paso a paso."
+            },
+            18: {
+                titulo: "Desayuno de campeona 🥞",
+                mensaje: "Para empezar la mañana con toda la energía.",
+                vale: {
+                    titulo: "Vale por Desayuno Especial",
+                    detalle: "Preparado por mí o pedido directo hasta donde estés.",
+                    codigo: "DESAYUNO-18"
+                }
+            },
+            19: {
+                titulo: "Tu sonrisa en foto 😍",
+                mensaje: "Esta es fácilmente una de mis vistas favoritas en el mundo.",
+                imagen: "media/dia19.jpg"
+            },
+            20: {
+                titulo: "Faltan 5 días para Navidad 🎅",
+                mensaje: "El mejor regalo de este año ya lo tengo desde que estás conmigo."
+            },
+            21: {
+                titulo: "Tarde de juegos o series 🎮",
+                mensaje: "Cero estrés, cero pendientes, solo pasar tiempo juntos.",
+                vale: {
+                    titulo: "Vale por Tarde Libre Juntos",
+                    detalle: "Sin celulares ni distracciones, 100% tiempo de calidad.",
+                    codigo: "JUNTOS-21"
+                }
+            },
+            22: {
+                titulo: "Lo que más admiro de ti 💫",
+                mensaje: "Admiro tu corazón, tu paciencia, tu inteligencia y la forma tan bonita en la que quieres a los tuyos."
+            },
+            23: {
+                titulo: "Pre-Nochebuena contigo ✨",
+                mensaje: "Mañana es Nochebuena, pero hoy ya quiero consentirte con un antojo navideño.",
+                vale: {
+                    titulo: "Vale por Chocolate Caliente / Bebida Navideña",
+                    detalle: "Acompañado de galletas o pan dulce.",
+                    codigo: "NAVIDAD-23"
+                }
+            },
+            24: {
+                titulo: "¡Feliz Nochebuena, mi amor! 🎄❤️",
+                mensaje: "Gracias por este año tan increíble a tu lado. Que esta noche esté llena de paz, abrazos y alegría. Mañana abre la última casilla...",
+                imagen: "media/dia24.jpg"
+            },
+            25: {
+                titulo: "¡Feliz Navidad! 🎁✨",
+                mensaje: "Llegamos al día 25. Eres lo más bonito que me ha pasado y quería cerrar este calendario con un regalo real para ti. ¡Reclámalo hoy mismo!",
+                vale: {
+                    titulo: "GRAN VALE DE NAVIDAD 🎁",
+                    detalle: "Entrega este código en persona para recibir tu regalo sorpresa de Navidad.",
+                    codigo: "NAVIDAD-2026-AMOR"
+                }
+            }
+        };
+
+        // =========================================================================
+        // 3. LÓGICA DE LA APLICACIÓN (NO NECESITAS TOCAR NADA DE AQUÍ PARA ABAJO)
+        // =========================================================================
+        document.getElementById('main-title').textContent = CONFIG.titulo;
+        document.getElementById('main-subtitle').textContent = CONFIG.subtitulo;
+
+        // Generar nieve
+        const snowContainer = document.getElementById('snow');
+        for (let i = 0; i < 35; i++) {
+            const flake = document.createElement('div');
+            flake.className = 'snowflake';
+            flake.textContent = ['❄', '❅', '•', '✦'][Math.floor(Math.random() * 4)];
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.fontSize = (Math.random() * 12 + 8) + 'px';
+            flake.style.animationDuration = (Math.random() * 6 + 6) + 's';
+            flake.style.animationDelay = (Math.random() * 5) + 's';
+            snowContainer.appendChild(flake);
+        }
+
+        // Generar luces superiores
+        const lightsContainer = document.getElementById('lights');
+        for (let i = 0; i < 24; i++) {
+            const bulb = document.createElement('div');
+            bulb.className = 'bulb';
+            lightsContainer.appendChild(bulb);
+        }
+
+        // Control de fechas y estado guardado
+        const hoy = new Date();
+        const mesActual = hoy.getMonth(); // 11 = Diciembre
+        const diaActual = hoy.getDate();
+        const anioActual = hoy.getFullYear();
+
+        const STORAGE_KEY = `adviento_abiertos_${CONFIG.anio}`;
+        let diasAbiertos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        function puedeAbrir(dia) {
+            if (CONFIG.modoPrueba) return true;
+            if (anioActual > CONFIG.anio) return true;
+            if (anioActual === CONFIG.anio && mesActual === 11 && dia <= diaActual) return true;
+            return false;
+        }
+
+        function mostrarToast(texto) {
+            const toast = document.getElementById('toast');
+            toast.textContent = texto;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+        }
+
+        function convertirYoutubeEmbed(url) {
+            const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regExp);
+            return match ? `https://www.youtube.com/embed/${match[1]}` : null;
+        }
+
+        function abrirSorpresa(dia) {
+            const data = SORPRESAS[dia] || {
+                titulo: `Sorpresa del Día ${dia}`,
+                mensaje: "¡Te amo mucho! ❤️"
+            };
+
+            document.getElementById('modal-day').textContent = `Día ${dia} de Diciembre`;
+            document.getElementById('modal-title').textContent = data.titulo;
+            document.getElementById('modal-message').textContent = data.mensaje || '';
+
+            const mediaDiv = document.getElementById('modal-media');
+            mediaDiv.innerHTML = '';
+
+            if (data.imagen) {
+                const img = document.createElement('img');
+                img.src = data.imagen;
+                img.alt = `Recuerdo día ${dia}`;
+                img.onerror = () => img.style.display = 'none';
+                mediaDiv.appendChild(img);
+            }
+
+            if (data.video) {
+                const ytEmbed = convertirYoutubeEmbed(data.video);
+                if (ytEmbed) {
+                    const iframe = document.createElement('iframe');
+                    iframe.src = ytEmbed;
+                    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+                    iframe.allowFullscreen = true;
+                    mediaDiv.appendChild(iframe);
+                } else {
+                    const video = document.createElement('video');
+                    video.src = data.video;
+                    video.controls = true;
+                    video.playsInline = true;
+                    mediaDiv.appendChild(video);
+                }
+            }
+
+            const voucherDiv = document.getElementById('modal-voucher');
+            voucherDiv.innerHTML = '';
+            if (data.vale) {
+                voucherDiv.innerHTML = `
+                    <div class="voucher-box">
+                        <div class="voucher-label">🎟️ Vale Especial Canjeable</div>
+                        <div class="voucher-title">${data.vale.titulo}</div>
+                        <div class="voucher-detail">${data.vale.detalle}</div>
+                        <span class="voucher-code">CÓDIGO: ${data.vale.codigo}</span>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modal').classList.add('active');
+
+            if (!diasAbiertos.includes(dia)) {
+                diasAbiertos.push(dia);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(diasAbiertos));
+                renderizarCalendario();
+            }
+        }
+
+        function renderizarCalendario() {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            for (let dia = 1; dia <= 25; dia++) {
+                const card = document.createElement('div');
+                const desbloqueado = puedeAbrir(dia);
+                const yaAbierto = diasAbiertos.includes(dia);
+
+                card.className = 'day-card';
+                if (dia === 25) card.classList.add('day-25');
+                if (yaAbierto) {
+                    card.classList.add('opened');
+                } else if (desbloqueado) {
+                    card.classList.add('unlocked');
+                } else {
+                    card.classList.add('locked');
+                }
+
+                let icono = '🔒';
+                let estado = `${dia} Dic`;
+
+                if (yaAbierto) {
+                    icono = dia === 25 ? '🎄' : '💌';
+                    estado = 'Abierto';
+                } else if (desbloqueado) {
+                    icono = dia === 25 ? '👑' : '🎁';
+                    estado = '¡Abrir hoy!';
+                }
+
+                card.innerHTML = `
+                    <div class="day-icon">${icono}</div>
+                    <div class="day-number">${dia}</div>
+                    <div class="day-status">${estado}</div>
+                `;
+
+                card.addEventListener('click', () => {
+                    if (desbloqueado) {
+                        abrirSorpresa(dia);
+                    } else {
+                        card.classList.remove('shake');
+                        void card.offsetWidth; // Reiniciar animación
+                        card.classList.add('shake');
+                        mostrarToast(`🤫 ¡Aún no es tiempo! Podrás abrir este regalo el ${dia} de diciembre ❤️`);
+                    }
+                });
+
+                grid.appendChild(card);
+            }
+        }
+
+        // Cerrar modal
+        const modal = document.getElementById('modal');
+        document.getElementById('close-modal').addEventListener('click', () => {
+            modal.classList.remove('active');
+            document.getElementById('modal-media').innerHTML = ''; // Detener videos al cerrar
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('active');
+                document.getElementById('modal-media').innerHTML = '';
+            }
+        });
+
+        renderizarCalendario();
+	// =========================================================================
+        // 4. CONTROL DE MÚSICA DE FONDO
+        // =========================================================================
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-toggle');
+        bgMusic.volume = 0.35; // Volumen suave al 35% para que no aturda
+
+        let musicaIniciada = false;
+
+        function actualizarBotonMusica(reproduciendo) {
+            if (reproduciendo) {
+                musicBtn.textContent = '🎵';
+                musicBtn.classList.add('playing');
+            } else {
+                musicBtn.textContent = '🔇';
+                musicBtn.classList.remove('playing');
+            }
+        }
+
+        function reproducirMusica() {
+            bgMusic.play().then(() => {
+                musicaIniciada = true;
+                actualizarBotonMusica(true);
+            }).catch(() => {
+                actualizarBotonMusica(false);
+            });
+        }
+
+        // Arranca automáticamente en el primer toque/clic que ella haga en la página
+        document.addEventListener('click', () => {
+            if (!musicaIniciada) {
+                reproducirMusica();
+            }
+        }, { once: true });
+
+        // Botón manual para pausar o reanudar cuando quiera
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            musicaIniciada = true;
+            if (bgMusic.paused) {
+                reproducirMusica();
+            } else {
+                bgMusic.pause();
+                actualizarBotonMusica(false);
+            }
+        });
+    </script>
+</body>
+</html>
